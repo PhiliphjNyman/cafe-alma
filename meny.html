@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meny — Café Alma</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Pacifico&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: '#00966C',
+            gold: '#F9C41C',
+            blush: '#F29BBC',
+            ink: '#090909',
+            espresso: '#2C2625',
+            cream: '#F4F4F4',
+          },
+          fontFamily: {
+            pacifico: ['Pacifico', 'cursive'],
+            playfair: ['"Playfair Display"', 'serif'],
+            nunito: ['Nunito', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #fff;
+      color: #090909;
+      cursor: none;
+    }
+
+    /* ── Cursor ── */
+    .c-dot {
+      position: fixed; width: 10px; height: 10px;
+      background: #00966C; border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: background 0.2s;
+    }
+    .c-ring {
+      position: fixed; width: 34px; height: 34px;
+      border: 2px solid #00966C; border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, border-color 0.2s;
+    }
+
+    /* ── Wave dividers ── */
+    .wave { width: 100%; overflow: hidden; line-height: 0; display: block; }
+    .wave svg { display: block; width: 100%; }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 64px;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+    }
+    .nav-logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.35rem;
+      color: #090909;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 32px; list-style: none; margin: 0; padding: 0;
+    }
+    .nav-links a {
+      font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.85rem;
+      letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none;
+      color: #090909; opacity: 0.65;
+      transition: opacity 0.2s ease;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a.active { opacity: 1; color: #00966C; }
+    .nav-cta {
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 0.07em; text-transform: uppercase; text-decoration: none;
+      background: #090909; color: #fff;
+      border-radius: 9999px; padding: 10px 24px;
+      transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .nav-cta:hover { transform: scale(1.04); box-shadow: 0 6px 22px rgba(0,0,0,0.25); }
+    .nav-cta:active { transform: scale(0.97); }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-cta { padding: 9px 18px; }
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 9999px;
+      padding: 13px 34px;
+      border: none;
+      transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease;
+      cursor: none;
+    }
+    .btn:hover  { transform: scale(1.04); }
+    .btn:active { transform: scale(0.97); }
+    .btn-green  { background: #00966C; color: #fff; box-shadow: 0 4px 20px rgba(0,150,108,0.3); }
+    .btn-green:hover { box-shadow: 0 8px 28px rgba(0,150,108,0.4); }
+    .btn-dark   { background: #090909; color: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .btn-white  { background: #fff; color: #00966C; box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+
+    /* ── Reveal animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { animation: fadeUp 0.75s cubic-bezier(0.22,1,0.36,1) both; }
+    .reveal-d1 { animation-delay: 0.1s; }
+    .reveal-d2 { animation-delay: 0.25s; }
+    .reveal-d3 { animation-delay: 0.4s; }
+    .reveal-d4 { animation-delay: 0.55s; }
+    .reveal-d5 { animation-delay: 0.7s; }
+
+    /* ── Blob float animations ── */
+    @keyframes blobFloat1 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33%       { transform: translateY(-12px) rotate(4deg); }
+      66%       { transform: translateY(6px) rotate(-3deg); }
+    }
+    @keyframes blobFloat2 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      40%       { transform: translateY(-8px) rotate(-5deg); }
+      70%       { transform: translateY(10px) rotate(3deg); }
+    }
+    @keyframes blobFloat3 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F4F4F4; }
+    ::-webkit-scrollbar-thumb { background: #00966C; border-radius: 3px; }
+
+    /* ── Menu tab pill ── */
+    .tab-pill {
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border-radius: 9999px; padding: 10px 26px; border: 1.5px solid transparent;
+      cursor: none; transition: all 0.2s ease; background: transparent; color: #090909;
+      opacity: 0.5;
+    }
+    .tab-pill:hover { opacity: 0.8; }
+    .tab-pill.active {
+      background: #090909; color: #fff; opacity: 1; border-color: #090909;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+
+    /* ── Menu item card ── */
+    .menu-item {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 18px 0; border-bottom: 1.5px solid rgba(9,9,9,0.07);
+      gap: 20px;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .item-dots {
+      flex: 1; height: 1px;
+      background-image: repeating-linear-gradient(to right, rgba(9,9,9,0.18) 0, rgba(9,9,9,0.18) 4px, transparent 4px, transparent 10px);
+      margin: 0 12px; position: relative; top: -4px;
+    }
+    .item-price {
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem;
+      color: #090909; white-space: nowrap; flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block; font-family: 'Nunito', sans-serif;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      border-radius: 9999px; padding: 3px 10px; margin-left: 8px;
+    }
+    .badge-v { background: #E2F5EF; color: #00966C; }
+    .badge-new { background: #FDE4F0; color: #c0587a; }
+    .badge-pop { background: #FFF8DC; color: #9a7600; }
+
+    /* ── Section panel ── */
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .two-col-menu { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom cursor -->
+  <div class="c-dot"  id="cDot"></div>
+  <div class="c-ring" id="cRing"></div>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">Café Alma</a>
+    <ul class="nav-links">
+      <li><a href="index.html#concept">Koncept</a></li>
+      <li><a href="meny.html" class="active">Meny</a></li>
+      <li><a href="index.html#plats">Plats</a></li>
+      <li><a href="index.html#instagram">Instagram</a></li>
+      <li><a href="index.html#contact">Kontakt</a></li>
+    </ul>
+    <a href="index.html#contact" class="nav-cta">Boka bord</a>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════
+       HERO
+  ══════════════════════════════════════ -->
+  <section style="background: #3D9A74; min-height: 36vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 80px 24px 0; position: relative; overflow: hidden;">
+
+    <!-- Background organic shapes -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-80,0 C60,-10 200,60 280,180 C380,330 240,420 300,540 C360,650 500,630 460,760 L-100,760 Z" fill="#5BB896"/>
+      <path d="M1440,0 C1280,10 1160,100 1120,240 C1060,430 1180,500 1140,630 C1100,750 940,770 980,880 L1440,880 Z" fill="#5BB896"/>
+    </svg>
+
+    <!-- Grain overlay -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.035;pointer-events:none;z-index:0;" xmlns="http://www.w3.org/2000/svg">
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="100%" height="100%" filter="url(#grain)"/>
+    </svg>
+
+    <!-- Floating food blobs -->
+    <div style="position:absolute; width:160px; height:160px; top:80px; left:6%; border-radius:50%; overflow:hidden; opacity:0.75; z-index:1; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+      <img src="brand_assets/acai-bowl-1.jpg" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div style="position:absolute; width:110px; height:110px; top:140px; right:8%; border-radius:50%; overflow:hidden; opacity:0.7; z-index:1; box-shadow:0 8px 24px rgba(0,0,0,0.18);">
+      <img src="brand_assets/agg-benedict-med-lax.jpg" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div style="position:absolute; width:80px; height:80px; bottom:130px; right:18%; background:#F9C41C; border-radius:50%; z-index:1;"></div>
+    <div style="position:absolute; width:50px; height:50px; top:60px; right:22%; background:#F29BBC; border-radius:50%; z-index:1;"></div>
+    <div style="position:absolute; width:36px; height:36px; bottom:100px; left:18%; background:#F9C41C; border-radius:50%; z-index:1;"></div>
+
+    <!-- Hero text -->
+    <div style="position:relative;z-index:2;text-align:center;padding-bottom:80px;">
+      <h1 class="reveal reveal-d1" style="font-family:'Pacifico',cursive;font-size:clamp(3.2rem,11vw,6rem);line-height:1.2;color:#fff;margin:0;text-shadow:0 4px 28px rgba(0,0,0,0.18);">
+        Vår meny
+      </h1>
+      <p class="reveal reveal-d2" style="font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1rem,2.5vw,1.4rem);color:rgba(255,255,255,0.85);margin-top:14px;">
+        Smaker från hela världen — lagade med kärlek
+      </p>
+    </div>
+
+    <!-- Bottom wave -->
+    <div class="wave" style="position:absolute;bottom:-2px;left:0;right:0;z-index:5;">
+      <svg viewBox="0 0 1440 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,45 C240,90 480,0 720,45 C960,90 1200,0 1440,45 L1440,90 L0,90 Z" fill="#FDE4F0"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       MENU CONTENT
+  ══════════════════════════════════════ -->
+  <section style="background:#FDE4F0;padding:80px 24px 100px;position:relative;overflow:hidden;">
+
+    <!-- Pastel blobs — sprids över hela sektionen -->
+    <!-- Övre vänster -->
+    <div style="position:absolute;width:260px;height:240px;background:#C8EDE0;border-radius:62% 38% 46% 54% / 55% 48% 52% 45%;top:-30px;left:-60px;opacity:0.5;filter:blur(4px);pointer-events:none;z-index:0;animation:blobFloat1 7s ease-in-out infinite;"></div>
+    <!-- Övre höger -->
+    <div style="position:absolute;width:200px;height:220px;background:#FDE8B8;border-radius:44% 56% 38% 62% / 60% 42% 58% 40%;top:20px;right:-50px;opacity:0.5;filter:blur(4px);pointer-events:none;z-index:0;animation:blobFloat2 9s ease-in-out infinite;"></div>
+    <!-- Mitten vänster -->
+    <div style="position:absolute;width:170px;height:180px;background:#E5D4F7;border-radius:70% 30% 50% 50% / 40% 62% 38% 60%;top:35%;left:-30px;opacity:0.45;filter:blur(3px);pointer-events:none;z-index:0;animation:blobFloat3 11s ease-in-out infinite;"></div>
+    <!-- Mitten höger -->
+    <div style="position:absolute;width:150px;height:140px;background:#FFD1DC;border-radius:38% 62% 66% 34% / 56% 44% 56% 44%;top:30%;right:-20px;opacity:0.5;filter:blur(3px);pointer-events:none;z-index:0;animation:blobFloat1 8s ease-in-out infinite reverse;"></div>
+    <!-- Mitten center -->
+    <div style="position:absolute;width:180px;height:160px;background:#D4F0C0;border-radius:52% 48% 35% 65% / 47% 63% 37% 53%;top:20%;left:50%;transform:translateX(-50%);opacity:0.35;filter:blur(3px);pointer-events:none;z-index:0;animation:blobFloat2 10s ease-in-out infinite;"></div>
+    <!-- Nedre vänster -->
+    <div style="position:absolute;width:200px;height:190px;background:#B8E4F5;border-radius:55% 45% 40% 60% / 62% 38% 62% 38%;bottom:-20px;left:-40px;opacity:0.45;filter:blur(3.5px);pointer-events:none;z-index:0;animation:blobFloat2 6s ease-in-out infinite reverse;"></div>
+    <!-- Nedre höger -->
+    <div style="position:absolute;width:230px;height:200px;background:#FFE5B4;border-radius:48% 52% 62% 38% / 55% 45% 55% 45%;bottom:-10px;right:-50px;opacity:0.5;filter:blur(4px);pointer-events:none;z-index:0;animation:blobFloat3 7.5s ease-in-out infinite reverse;"></div>
+    <!-- Nedre center -->
+    <div style="position:absolute;width:140px;height:130px;background:#F7C5E3;border-radius:66% 34% 44% 56% / 40% 60% 40% 60%;bottom:10%;left:50%;transform:translateX(-50%);opacity:0.4;filter:blur(2.5px);pointer-events:none;z-index:0;animation:blobFloat1 9s ease-in-out infinite;"></div>
+    <!-- Accenter -->
+    <div style="position:absolute;width:90px;height:95px;background:#C5D8F7;border-radius:42% 58% 58% 42% / 62% 38% 62% 38%;top:55%;right:8%;opacity:0.55;filter:blur(2px);pointer-events:none;z-index:0;animation:blobFloat3 8s ease-in-out infinite reverse;"></div>
+    <div style="position:absolute;width:80px;height:88px;background:#D4F7D4;border-radius:60% 40% 55% 45% / 45% 55% 45% 55%;top:65%;left:12%;opacity:0.5;filter:blur(1.5px);pointer-events:none;z-index:0;animation:blobFloat2 12s ease-in-out infinite;"></div>
+    <div style="position:absolute;width:70px;height:75px;background:#FFC8E0;border-radius:50% 50% 40% 60% / 60% 40% 60% 40%;top:10%;left:25%;opacity:0.45;filter:blur(1.5px);pointer-events:none;z-index:0;animation:blobFloat1 10s ease-in-out infinite reverse;"></div>
+    <div style="position:absolute;width:65px;height:70px;background:#C8F0E8;border-radius:38% 62% 50% 50% / 50% 50% 62% 38%;top:8%;right:22%;opacity:0.5;filter:blur(1.5px);pointer-events:none;z-index:0;animation:blobFloat2 8.5s ease-in-out infinite;"></div>
+
+    <div style="max-width:820px;margin:0 auto;position:relative;z-index:1;">
+
+      <!-- Section header -->
+      <div style="text-align:center;margin-bottom:52px;">
+
+        <h2 class="reveal" style="font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,6vw,3.6rem);letter-spacing:-0.02em;color:#090909;margin-bottom:18px;">
+          Välj kategori
+        </h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:36px;">
+          <div style="width:60px;height:1.5px;background:rgba(9,9,9,0.15);"></div>
+          <div style="width:10px;height:10px;background:#00966C;border-radius:50%;"></div>
+          <div style="width:10px;height:10px;background:#F9C41C;border-radius:50%;"></div>
+          <div style="width:10px;height:10px;background:#F29BBC;border-radius:50%;"></div>
+          <div style="width:60px;height:1.5px;background:rgba(9,9,9,0.15);"></div>
+        </div>
+
+        <!-- Category tabs -->
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button class="tab-pill active" onclick="switchTab(this,'brunch')">Brunch & Frukost</button>
+          <button class="tab-pill" onclick="switchTab(this,'varm')">Varm mat</button>
+          <button class="tab-pill" onclick="switchTab(this,'drycker')">Drycker</button>
+          <button class="tab-pill" onclick="switchTab(this,'bakverk')">Bakverk & Fika</button>
+        </div>
+      </div>
+
+      <!-- ── BRUNCH & FRUKOST ── -->
+      <div id="panel-brunch" class="menu-panel active">
+        <div class="two-col-menu" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+
+          <!-- Left column -->
+          <div>
+            <div style="margin-bottom:32px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+                <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Signaturrätter</span>
+                <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                    Ägg Benedict med lax
+                    <span class="badge badge-pop">Populär</span>
+                  </div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Pocherade ägg, hollandaisesås, rökt lax, brioche</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">165 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                    Açaí Bowl
+                    <span class="badge badge-v">Vegan</span>
+                    <span class="badge badge-new">Ny</span>
+                  </div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Açaí, granola, färsk frukt, kokosflingor, honung</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">135 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                    Avocadotoast
+                    <span class="badge badge-v">Vegan</span>
+                  </div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Surdegsbröd, krossad avokado, pocherat ägg, chiliflingor</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">145 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Pancakes</div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Fluffiga pannkakor, lönnsirap, färska bär, vispad grädde</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">125 kr</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div>
+            <div style="margin-bottom:32px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+                <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Klassiker</span>
+                <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Smørrebrød</div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Rågbröd, gravlax, kapris, dill, citronaioli</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">155 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                    Frukostbricka
+                    <span class="badge badge-pop">Populär</span>
+                  </div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Ägg, skinka, ost, bröd, yoghurt, müsli, juice & kaffe</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">195 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Granola & Yoghurt
+                    <span class="badge badge-v">Vegan</span>
+                  </div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Hemlagad granola, havresyrad yoghurt, bär, honung</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">105 kr</div>
+              </div>
+
+              <div class="menu-item">
+                <div>
+                  <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">French Toast</div>
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Brioche, ägg, vanilj, lönnsirap & bär</div>
+                </div>
+                <div class="item-dots"></div>
+                <div class="item-price">115 kr</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allergen note -->
+        <div style="margin-top:20px;padding:18px 24px;background:rgba(0,150,108,0.08);border-left:3px solid #00966C;border-radius:0 12px 12px 0;">
+          <p style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:#555;line-height:1.7;margin:0;">
+            <strong style="color:#00966C;">Allergier?</strong> Informera vår personal om eventuella allergier. Vi anpassar gärna rätterna. Märkning: <span class="badge badge-v" style="font-size:0.72rem;">Vegan</span> = vegansk rätt.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── VARM MAT ── -->
+      <div id="panel-varm" class="menu-panel">
+        <div class="two-col-menu" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Varma rätter</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Shakshuka
+                  <span class="badge badge-v">Vegan</span>
+                  <span class="badge badge-pop">Populär</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Pocherade ägg i kryddad tomatsås, fetaost, surdegsbröd</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">155 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Croque Monsieur</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Grillad smörgås med skinka, gruyère & béchamel</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">145 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Halloumi Bowl
+                  <span class="badge badge-v">Vegan</span>
+                  <span class="badge badge-new">Ny</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Grillad halloumi, quinoa, rostad sötpotatis, tahini</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">175 kr</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Sallader & Lätt</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Nicoise-sallad</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Tonfisk, ägg, oliver, haricots verts, dijonvinägrett</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">165 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Caprese
+                  <span class="badge badge-v">Vegan</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Bufala mozzarella, tomater, basilika, balsamico</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">135 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Soppa & Bröd</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;line-height:1.5;">Dagens soppa med surdegsbröd & smör</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">115 kr</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;padding:18px 24px;background:rgba(0,150,108,0.08);border-left:3px solid #00966C;border-radius:0 12px 12px 0;">
+          <p style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:#555;line-height:1.7;margin:0;">
+            <strong style="color:#00966C;">Serveras:</strong> Tisdag–Fredag 11:00–16:00 · Lördag–Söndag 10:00–17:00
+          </p>
+        </div>
+      </div>
+
+      <!-- ── DRYCKER ── -->
+      <div id="panel-drycker" class="menu-panel">
+        <div class="two-col-menu" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Varmt</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Espresso</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Enkel / Dubbel</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">35 / 45 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Latte
+                  <span class="badge badge-pop">Populär</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Välj mjölkalternativ kostnadsfritt</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">52 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Cappuccino</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">48 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Matcha Latte
+                  <span class="badge badge-new">Ny</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Ceremoniagraduated matcha, havremjölk</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">58 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Te</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Grönt, svart, örtte — välj variant</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">38 kr</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Kallt & Fräscht</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Freshpressad juice
+                  <span class="badge badge-v">Vegan</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Apelsin, äpple-ingefära eller grönt</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">68 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Smoothie
+                  <span class="badge badge-v">Vegan</span>
+                  <span class="badge badge-pop">Populär</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Tropisk, bär eller grön — välj smak</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">75 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Lemonad</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Hemlagad, citron & mynta</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">48 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Mineralvatten</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">28 kr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BAKVERK & FIKA ── -->
+      <div id="panel-bakverk" class="menu-panel">
+        <div class="two-col-menu" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Bröd & Bakverk</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Croissant
+                  <span class="badge badge-pop">Populär</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Smörigt & luftigt, bakad varje morgon</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">45 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Kanelbulle
+                  <span class="badge badge-pop">Populär</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Hemlagad med kardemumma och pärlsocker</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">48 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Pain au Chocolat</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Mörk choklad, smördeg</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">52 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Surdegsbröd
+                  <span class="badge badge-v">Vegan</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Skivor med smör och sylt</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">38 kr</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+              <span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:#090909;">Kakor & Desserter</span>
+              <div style="flex:1;height:1px;background:rgba(9,9,9,0.1);"></div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Kladdkaka
+                  <span class="badge badge-new">Ny</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Chokladkaka med grädde eller vaniljglass</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">72 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Citrontarte</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Krämig lemon curd i smördegskal</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">65 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">
+                  Havrekaka
+                  <span class="badge badge-v">Vegan</span>
+                </div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Havre, chiafrön, mörk choklad</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">38 kr</div>
+            </div>
+
+            <div class="menu-item">
+              <div>
+                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#090909;">Fikapaket</div>
+                <div style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:#888;margin-top:4px;">Valfritt bakverk + kaffe/te</div>
+              </div>
+              <div class="item-dots"></div>
+              <div class="item-price">88 kr</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;padding:18px 24px;background:rgba(249,196,28,0.12);border-left:3px solid #F9C41C;border-radius:0 12px 12px 0;">
+          <p style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:#555;line-height:1.7;margin:0;">
+            <strong style="color:#9a7600;">Bakat varje morgon.</strong> Begränsat antal — vi rekommenderar att du sällar dig tidigt!
+          </p>
+        </div>
+      </div>
+
+    </div><!-- /max-width -->
+  </section>
+
+
+  <!-- Wave: pink → dark -->
+  <div class="wave" style="background:#FDE4F0;">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,20 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#2C2625"/>
+    </svg>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       BOTTOM BAND
+  ══════════════════════════════════════ -->
+  <section style="background:#2C2625;padding:64px 24px 72px;text-align:center;">
+    <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.3rem,3vw,2rem);color:rgba(255,255,255,0.65);margin-bottom:28px;line-height:1.5;">
+      Hungrig? Boka ett bord och kom in!
+    </p>
+    <a href="index.html#contact" class="btn btn-white" style="text-decoration:none;">Boka bord</a>
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:36px;">
+      <div style="width:8px;height:8px;background:#F9C41C;border-radius:50%;"></div>
+      <div style="width:8px;height:8px;background:#F29BBC;border-radius:50%;"></div>
+      <div style="width:8px;height:8px;background:#00966C;border-radius:50%;"></div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer style="background:#090909;padding:40px 24px;text-align:center;">
+    <p style="font-family:'Pacifico',cursive;font-size:1.75rem;color:#F9C41C;margin-bottom:10px;">
+      Café Alma
+    </p>
+    <p style="font-family:'Nunito',sans-serif;font-size:0.82rem;color:rgba(255,255,255,0.3);letter-spacing:0.05em;">
+      © 2024 Café Alma. Alla rättigheter förbehållna.
+    </p>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:18px;">
+      <div style="width:8px;height:8px;background:#00966C;border-radius:50%;"></div>
+      <div style="width:8px;height:8px;background:#F9C41C;border-radius:50%;"></div>
+      <div style="width:8px;height:8px;background:#F29BBC;border-radius:50%;"></div>
+    </div>
+  </footer>
+
+
+  <!-- ══════════════════════════════════════
+       JS
+  ══════════════════════════════════════ -->
+  <script>
+    // ── Cursor ──
+    const dot  = document.getElementById('cDot');
+    const ring = document.getElementById('cRing');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function lerp() {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      dot.style.left  = mx + 'px'; dot.style.top   = my + 'px';
+      ring.style.left = rx + 'px'; ring.style.top  = ry + 'px';
+      requestAnimationFrame(lerp);
+    })();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(1.6)';
+        ring.style.borderColor = '#F9C41C'; dot.style.background = '#F9C41C';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.borderColor = '#00966C'; dot.style.background = '#00966C';
+      });
+    });
+
+    // ── Navbar scroll ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // ── Tab switching ──
+    function switchTab(btn, panelId) {
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + panelId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

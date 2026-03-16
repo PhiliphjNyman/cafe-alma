@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Alma — Brunch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Pacifico&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: '#00966C',
+            gold: '#F9C41C',
+            blush: '#F29BBC',
+            ink: '#090909',
+            espresso: '#2C2625',
+            cream: '#F4F4F4',
+          },
+          fontFamily: {
+            pacifico: ['Pacifico', 'cursive'],
+            playfair: ['"Playfair Display"', 'serif'],
+            nunito: ['Nunito', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #fff;
+      color: #090909;
+      cursor: none;
+    }
+
+    /* ── Cursor ── */
+    .c-dot {
+      position: fixed; width: 10px; height: 10px;
+      background: #00966C; border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: background 0.2s;
+    }
+    .c-ring {
+      position: fixed; width: 34px; height: 34px;
+      border: 2px solid #00966C; border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, border-color 0.2s;
+    }
+
+    /* ── Wave dividers ── */
+    .wave { width: 100%; overflow: hidden; line-height: 0; display: block; }
+    .wave svg { display: block; width: 100%; }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 64px;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+    }
+    .nav-logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.35rem;
+      color: #090909;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 32px; list-style: none; margin: 0; padding: 0;
+    }
+    .nav-links a {
+      font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.85rem;
+      letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none;
+      color: #090909; opacity: 0.65;
+      transition: opacity 0.2s ease;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-cta {
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 0.07em; text-transform: uppercase; text-decoration: none;
+      background: #090909; color: #fff;
+      border-radius: 9999px; padding: 10px 24px;
+      transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .nav-cta:hover { transform: scale(1.04); box-shadow: 0 6px 22px rgba(0,0,0,0.25); }
+    .nav-cta:active { transform: scale(0.97); }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-cta { padding: 9px 18px; }
+    }
+
+    /* ── Hero ── */
+    .hero-bg {
+      background: #3D9A74;
+      position: relative;
+    }
+    .hero-blob {
+      position: absolute; border-radius: 50%; pointer-events: none;
+    }
+
+    .hero-circle {
+      border-radius: 50%;
+      position: absolute;
+      overflow: hidden;
+    }
+
+    /* ── Marquee ── */
+    @keyframes marquee {
+      from { transform: translateX(0) rotate(-3.5deg); }
+      to   { transform: translateX(-50%) rotate(-3.5deg); }
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+
+    /* ── Reveal animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { animation: fadeUp 0.75s cubic-bezier(0.22,1,0.36,1) both; }
+    .reveal-d1 { animation-delay: 0.1s; }
+    .reveal-d2 { animation-delay: 0.25s; }
+    .reveal-d3 { animation-delay: 0.4s; }
+    .reveal-d4 { animation-delay: 0.55s; }
+
+    /* ── Leaf SVG ── */
+    .leaf-svg path, .leaf-svg ellipse { fill: #00966C; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 9999px;
+      padding: 13px 34px;
+      border: none;
+      transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease;
+      cursor: none;
+    }
+    .btn:hover  { transform: scale(1.04); }
+    .btn:active { transform: scale(0.97); }
+    .btn-green  { background: #00966C; color: #fff; box-shadow: 0 4px 20px rgba(0,150,108,0.3); }
+    .btn-green:hover { box-shadow: 0 8px 28px rgba(0,150,108,0.4); }
+    .btn-dark   { background: #090909; color: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .btn-white  { background: #fff; color: #00966C; box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+    .btn-white:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.25); }
+
+    /* ── FAQ ── */
+    details summary { list-style: none; cursor: none; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* ── Form ── */
+    input, textarea { outline: none; cursor: none; }
+    input:focus, textarea:focus { border-color: #00966C !important; }
+    ::placeholder { color: #aaa; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F4F4F4; }
+    ::-webkit-scrollbar-thumb { background: #00966C; border-radius: 3px; }
+
+    /* ── Responsive stacking ── */
+    @media (max-width: 640px) {
+      .two-col { grid-template-columns: 1fr !important; }
+      .phones-row { justify-content: center !important; }
+      .phone-card:nth-child(2) { margin-top: 0 !important; }
+    }
+
+    /* ── Phone mockup ── */
+    .phone-mockup {
+      background: #121212;
+      border-radius: 28px;
+      padding: 10px;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.25),
+        inset 0 0 0 1px rgba(255,255,255,0.07);
+    }
+    .phone-screen {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom cursor -->
+  <div class="c-dot"  id="cDot"></div>
+  <div class="c-ring" id="cRing"></div>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo">Café Alma</a>
+    <ul class="nav-links">
+      <li><a href="#concept">Koncept</a></li>
+      <li><a href="meny.html">Meny</a></li>
+      <li><a href="#plats">Plats</a></li>
+      <li><a href="#instagram">Instagram</a></li>
+      <li><a href="#contact">Kontakt</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Boka bord</a>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       HERO
+  ══════════════════════════════════════ -->
+  <section class="hero-bg relative overflow-hidden" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 100px 24px 0; background: #3D9A74 !important;">
+
+    <!-- Flowing organic background shapes -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-80,0 C60,-10 200,60 280,180 C380,330 240,420 300,540 C360,650 500,630 460,760 C420,870 200,910 20,920 C-60,925 -100,910 -100,910 L-100,0 Z" fill="#5BB896"/>
+      <path d="M1440,0 C1280,10 1160,100 1120,240 C1060,430 1180,500 1140,630 C1100,750 940,770 980,880 C1010,960 1220,940 1440,920 Z" fill="#5BB896"/>
+      <path d="M0,900 C160,830 320,800 500,830 C700,865 780,920 1020,910 C1160,905 1280,860 1440,880 L1440,920 L0,920 Z" fill="#5BB896" opacity="0.85"/>
+    </svg>
+
+    <!-- Background blobs -->
+    <div class="hero-blob" style="width: 520px; height: 520px; background: rgba(40,120,85,0.65); top: -80px; left: -120px;"></div>
+    <div class="hero-blob" style="width: 400px; height: 400px; top: 60px; right: -80px; overflow: hidden;"><img src="brand_assets/7c596918d9859a1bc06da54b22473805.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0.85;"/></div>
+    <div class="hero-blob" style="width: 300px; height: 300px; bottom: 80px; left: 5%; overflow: hidden;"><img src="brand_assets/agg-benedict-med-lax.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0.85;"/></div>
+    <div class="hero-blob" style="width: 200px; height: 200px; bottom: 160px; right: 10%; overflow: hidden;"><img src="brand_assets/Barista-Kurs-Titelbild.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0.85;"/></div>
+
+    <!-- Grain overlay -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.035;pointer-events:none;z-index:0;" xmlns="http://www.w3.org/2000/svg">
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="100%" height="100%" filter="url(#grain)"/>
+    </svg>
+
+    <!-- Coloured circle cluster -->
+    <div style="position: relative; width: 310px; height: 310px; flex-shrink: 0; z-index: 2;">
+
+      <!-- Green circle (back-left) -->
+      <div style="position: absolute; width: 240px; height: 240px; background: #4DAF8A; border-radius: 50%; top: 40px; left: -10px; z-index: 1;"></div>
+
+      <!-- Acai bowl circle (center, front) -->
+      <div style="position: absolute; width: 280px; height: 280px; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3; overflow: hidden; box-shadow: 0 10px 48px rgba(0,0,0,0.22);">
+        <img src="brand_assets/acai-bowl-1.jpg" alt="Acai bowl" style="width: 100%; height: 100%; object-fit: cover;">
+      </div>
+
+      <!-- Pink circle (top-right) -->
+      <div style="position: absolute; width: 160px; height: 160px; background: #F29BBC; border-radius: 50%; top: 5px; left: 165px; z-index: 2;"></div>
+
+
+      <!-- Small accent circle -->
+      <div style="position: absolute; width: 48px; height: 48px; background: #F29BBC; border-radius: 50%; bottom: 10px; right: 10px; z-index: 2;"></div>
+      <div style="position: absolute; width: 24px; height: 24px; background: #F9C41C; border-radius: 50%; top: 0px; left: 50px; z-index: 0;"></div>
+    </div>
+
+    <!-- Hero title -->
+    <div class="reveal reveal-d2" style="text-align: center; margin-top: 16px; z-index: 2; position: relative;">
+      <h1 style="font-family: 'Pacifico', cursive; font-size: clamp(3.2rem, 11vw, 6.5rem); line-height: 1.3; color: #fff; margin: 0; padding-bottom: 0.15em; text-shadow: 0 4px 24px rgba(0,0,0,0.18);">
+        Brunch, frukost<br>och mycket mer!
+      </h1>
+    </div>
+
+    <!-- Tagline -->
+    <p class="reveal reveal-d3" style="font-family: 'Nunito', sans-serif; font-size: 1rem; color: rgba(255,255,255,0.88); margin-top: 16px; letter-spacing: 0.04em; text-align: center; position: relative; z-index: 2;">
+      En kulinarisk resa i hjärtat av Linköping
+    </p>
+
+    <!-- CTA -->
+    <a href="#concept" class="btn btn-white reveal reveal-d4" style="margin-top: 32px; margin-bottom: 80px; text-decoration: none; position: relative; z-index: 6;">
+      Utforska
+    </a>
+
+    <!-- Bottom wave into concept section -->
+    <div class="wave" style="position: absolute; bottom: -2px; left: 0; right: 0; z-index: 5;">
+      <svg viewBox="0 0 1440 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,45 C240,90 480,0 720,45 C960,90 1200,0 1440,45 L1440,90 L0,90 Z" fill="#FDE4F0"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       CONCEPT
+  ══════════════════════════════════════ -->
+  <section id="concept" style="background: #FDE4F0; padding: 96px 24px 80px;">
+    <div style="max-width: 880px; margin: 0 auto;">
+
+      <!-- Title -->
+      <h2 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 4.2rem); text-align: center; letter-spacing: -0.02em; color: #090909; margin-bottom: 16px;">
+        Koncept
+      </h2>
+
+      <!-- Ornament -->
+      <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 44px;">
+        <div style="width: 60px; height: 1.5px; background: rgba(9,9,9,0.15);"></div>
+        <div style="width: 10px; height: 10px; background: #00966C; border-radius: 50%;"></div>
+        <div style="width: 10px; height: 10px; background: #F9C41C; border-radius: 50%;"></div>
+        <div style="width: 10px; height: 10px; background: #F29BBC; border-radius: 50%;"></div>
+        <div style="width: 60px; height: 1.5px; background: rgba(9,9,9,0.15);"></div>
+      </div>
+
+      <!-- Subtitle -->
+      <p style="font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.25rem, 2.8vw, 1.75rem); color: #090909; margin-bottom: 48px; line-height: 1.45; text-align: center;">
+        En brunch som tar dig på resa
+      </p>
+
+      <!-- Two-column body -->
+      <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start;">
+
+        <!-- Left: leaf + first text block -->
+        <div>
+          <!-- Monstera leaf illustration -->
+          <svg class="leaf-svg" viewBox="0 0 110 150" width="90" height="120" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 24px; display: block;">
+            <!-- Stem -->
+            <path d="M55 148 Q55 120 55 100" stroke="#00966C" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Main leaf body -->
+            <path d="M55 100 C45 80 18 75 12 55 C6 35 22 10 40 8 C52 7 60 20 60 20 C60 20 68 7 80 8 C98 10 114 35 108 55 C102 75 75 80 55 100 Z" fill="#00966C" opacity="0.18"/>
+            <path d="M55 100 C45 80 18 75 12 55 C6 35 22 10 40 8 C52 7 60 20 60 20" stroke="#00966C" stroke-width="2.5" fill="none"/>
+            <path d="M60 20 C60 20 68 7 80 8 C98 10 114 35 108 55 C102 75 75 80 55 100" stroke="#00966C" stroke-width="2.5" fill="none"/>
+            <!-- Leaf cuts left -->
+            <path d="M36 52 C42 42 52 40 55 45" stroke="#00966C" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M28 70 C36 59 50 58 55 63" stroke="#00966C" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Leaf cuts right -->
+            <path d="M74 52 C68 42 58 40 55 45" stroke="#00966C" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M82 70 C74 59 60 58 55 63" stroke="#00966C" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Mid vein -->
+            <path d="M55 100 L55 20" stroke="#00966C" stroke-width="1.5" fill="none" opacity="0.4"/>
+          </svg>
+
+          <h3 style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.35rem; color: #090909; margin-bottom: 14px;">
+            Exotiska smaker
+          </h3>
+          <p style="font-family: 'Nunito', sans-serif; font-size: 0.97rem; line-height: 1.8; color: #555; margin-bottom: 20px;">
+            Utforska ett urval rätter inspirerade från världens alla hörn — smaker som transporterar dig vid varje tugga.
+          </p>
+          <p style="font-family: 'Nunito', sans-serif; font-size: 0.97rem; line-height: 1.8; color: #555;">
+            Noggrant utvalda, lokala och säsongsbetonade ingredienser, tillagade med passion av vår kock.
+          </p>
+        </div>
+
+        <!-- Right: second text block -->
+        <div>
+          <h3 style="font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.35rem; color: #090909; margin-bottom: 14px;">
+            Upptäck vår meny
+          </h3>
+          <p style="font-family: 'Nunito', sans-serif; font-size: 0.97rem; line-height: 1.8; color: #555; margin-bottom: 20px;">
+            Vår kreativa och säsongsbetonade meny är skapad för att väcka dina sinnen. Varje rätt berättar en historia med en blandning av kulinariska traditioner och moderna tekniker.
+          </p>
+          <p style="font-family: 'Nunito', sans-serif; font-size: 0.97rem; line-height: 1.8; color: #555; margin-bottom: 32px;">
+            Från söndagsbrunch till eftermiddagsfika — upplev en unik gastronomisk upplevelse i en varm och blommig miljö.
+          </p>
+
+          <!-- Small circular food preview -->
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.12);">
+              <div style="width: 100%; height: 100%; background: #F29BBC; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 100 100" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="60" r="22" fill="#090909"/>
+                  <circle cx="68" cy="60" r="22" fill="#090909"/>
+                  <circle cx="50" cy="36" r="22" fill="#090909"/>
+                  <line x1="32" y1="40" x2="28" y2="30" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="50" y1="16" x2="46" y2="6" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="68" y1="40" x2="64" y2="30" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.12);">
+              <div style="width: 100%; height: 100%; background: #00966C; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 100 100" width="30" height="36" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M50,6 C28,6 14,30 14,55 C14,76 30,94 50,94 C70,94 86,76 86,55 C86,30 72,6 50,6 Z" fill="white"/>
+                  <circle cx="50" cy="64" r="17" fill="#090909"/>
+                </svg>
+              </div>
+            </div>
+            <div style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.12);">
+              <div style="width: 100%; height: 100%; background: #F9C41C; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 100 100" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="50" cy="80" rx="40" ry="11" fill="#090909"/>
+                  <ellipse cx="50" cy="58" rx="36" ry="11" fill="#090909"/>
+                  <ellipse cx="50" cy="37" rx="30" ry="11" fill="#090909"/>
+                  <path d="M26,37 Q22,48 20,56" stroke="#090909" stroke-width="6" fill="none" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Menu CTA -->
+          <a href="meny.html" class="btn btn-green" style="text-decoration: none; display: inline-flex; align-items: center; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 4h12M2 8h9M2 12h6" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Se vår meny
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Wave: pink → dark -->
+  <div class="wave" style="background: #FDE4F0;">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,20 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#2C2625"/>
+    </svg>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       LA SAMBA EXPÉRIENCE
+  ══════════════════════════════════════ -->
+  <section style="background: #2C2625; overflow: hidden; padding: 48px 0;">
+
+    <!-- Marquee -->
+    <div style="overflow: hidden; padding: 16px 0; position: relative;">
+      <div class="marquee-track">
+        <span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(3.5rem, 10vw, 8rem); color: #F9C41C; padding-right: 64px; white-space: nowrap; letter-spacing: -0.01em;">
+          en smak av världen &nbsp;✦&nbsp;
+        </span>
+        <span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(3.5rem, 10vw, 8rem); color: #F9C41C; padding-right: 64px; white-space: nowrap; letter-spacing: -0.01em;">
+          en smak av världen &nbsp;✦&nbsp;
+        </span>
+        <span style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(3.5rem, 10vw, 8rem); color: #F9C41C; padding-right: 64px; white-space: nowrap; letter-spacing: -0.01em;">
+          en smak av världen &nbsp;✦&nbsp;
+        </span>
+      </div>
+    </div>
+
+    <!-- Subtitle row -->
+    <div style="display: flex; align-items: center; justify-content: center; gap: 32px; padding: 24px 40px 8px; flex-wrap: wrap;">
+      <p style="font-family: 'Nunito', sans-serif; color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.8; text-align: center; max-width: 480px;">
+        En unik kulinarisk upplevelse som förenar exotiska smaker och festlig stämning — i hjärtat av Linköping.
+      </p>
+    </div>
+
+    <!-- Small accent dots -->
+    <div style="display: flex; justify-content: center; gap: 10px; padding-top: 20px; padding-bottom: 8px;">
+      <div style="width: 8px; height: 8px; background: #F9C41C; border-radius: 50%;"></div>
+      <div style="width: 8px; height: 8px; background: #F29BBC; border-radius: 50%;"></div>
+      <div style="width: 8px; height: 8px; background: #00966C; border-radius: 50%;"></div>
+    </div>
+  </section>
+
+
+  <!-- Wave: dark → green -->
+  <div class="wave" style="background: #2C2625;">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C360,0 1080,80 1440,40 L1440,80 L0,80 Z" fill="#3D9A74"/>
+    </svg>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       LIEU
+  ══════════════════════════════════════ -->
+  <section id="plats" style="background: #3D9A74; padding: 80px 24px 96px;">
+    <div style="max-width: 880px; margin: 0 auto;">
+
+      <h2 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 4.2rem); color: #fff; letter-spacing: -0.02em; margin-bottom: 40px;">
+        Plats
+      </h2>
+
+      <!-- Card -->
+      <div style="background: #fff; border-radius: 24px; padding: 36px 32px; max-width: 520px; box-shadow: 0 16px 60px rgba(0,0,0,0.18);">
+
+        <!-- Pink pill label -->
+        <span style="display: inline-block; background: #F29BBC; color: #090909; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.07em; text-transform: uppercase; border-radius: 9999px; padding: 7px 22px; margin-bottom: 28px;">
+          Adress och Öppettider
+        </span>
+
+        <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+
+          <!-- Address -->
+          <div>
+            <p style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; color: #090909; margin-bottom: 10px;">Adress</p>
+            <p style="font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #555; line-height: 1.7;">
+              Storgatan 12<br>582 22 Linköping
+            </p>
+            <div style="margin-top: 16px; display: flex; align-items: center; gap: 8px;">
+              <div style="width: 22px; height: 22px; background: #3D9A74; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="4" r="2.5" stroke="white" stroke-width="1.2"/><path d="M5 9 C5 9 2 6 2 4 A3 3 0 0 1 8 4 C8 6 5 9 5 9Z" stroke="white" stroke-width="1" fill="none"/></svg>
+              </div>
+              <span style="font-family: 'Nunito', sans-serif; font-size: 0.82rem; color: #3D9A74; font-weight: 600;">Visa på karta</span>
+            </div>
+          </div>
+
+          <!-- Hours -->
+          <div>
+            <p style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; color: #090909; margin-bottom: 10px;">Öppettider</p>
+            <div style="font-family: 'Nunito', sans-serif; font-size: 0.9rem; color: #555; line-height: 2.1;">
+              <div style="display: flex; justify-content: space-between; gap: 12px;">
+                <span>Tis — Fre</span>
+                <span style="color: #090909; font-weight: 700;">09:00 — 17:00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; gap: 12px;">
+                <span>Lör — Sön</span>
+                <span style="color: #090909; font-weight: 700;">10:00 — 18:00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; gap: 12px;">
+                <span>Måndag</span>
+                <span style="color: #F29BBC; font-weight: 700;">Stängt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Wave: green → light mint -->
+  <div class="wave" style="background: #00966C;">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#E2F5EF"/>
+    </svg>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       INSTAGRAM
+  ══════════════════════════════════════ -->
+  <section id="instagram" style="background: #E2F5EF; padding: 80px 24px 96px;">
+    <div style="max-width: 880px; margin: 0 auto;">
+
+      <h2 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 4.2rem); color: #090909; letter-spacing: -0.02em; margin-bottom: 12px;">
+        Instagram
+      </h2>
+      <p style="font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #888; margin-bottom: 48px;">
+        @cafealma
+      </p>
+
+      <!-- Phone mockups row -->
+      <div style="position: relative;">
+
+      <!-- Wavy pastel pink ribbon behind phones -->
+      <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+           style="position: absolute; top: 50%; left: 50%; width: 100vw; height: 120px; transform: translate(-50%, -50%); z-index: 0; pointer-events: none;">
+        <path d="M0,60 C120,20 240,100 360,60 C480,20 600,100 720,60 C840,20 960,100 1080,60 C1200,20 1320,90 1440,60"
+              stroke="#F9C0D6" stroke-width="64" fill="none" stroke-linecap="round"/>
+      </svg>
+
+      <div class="phones-row" style="position: relative; z-index: 1; display: flex; gap: 24px; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap;">
+
+        <!-- Phone 1 -->
+        <div class="phone-card phone-mockup" style="width: 170px; flex-shrink: 0;">
+          <div class="phone-screen">
+            <div style="background: #090909; padding: 14px 0 8px; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 60px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px;"></div>
+            </div>
+            <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee;">
+              <div style="width: 26px; height: 26px; background: linear-gradient(135deg,#F9C41C,#00966C); border-radius: 50%;"></div>
+              <span style="font-size: 10px; font-weight: 700; font-family: 'Nunito',sans-serif;">cafealma</span>
+            </div>
+            <img src="brand_assets/agg-benedict-med-lax.jpg" alt="Instagram post" style="width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover;">
+            <div style="padding: 8px 10px;">
+              <div style="display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px;">❤️ 💬 📤</div>
+              <p style="font-size: 9px; color: #333; font-family: 'Nunito',sans-serif; line-height: 1.5;">Vår ägg benedict 🌿✨</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone 2 (offset up) -->
+        <div class="phone-card phone-mockup" style="width: 170px; flex-shrink: 0; margin-top: -28px;">
+          <div class="phone-screen">
+            <div style="background: #090909; padding: 14px 0 8px; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 60px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px;"></div>
+            </div>
+            <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee;">
+              <div style="width: 26px; height: 26px; background: linear-gradient(135deg,#F29BBC,#F9C41C); border-radius: 50%;"></div>
+              <span style="font-size: 10px; font-weight: 700; font-family: 'Nunito',sans-serif;">cafealma</span>
+            </div>
+            <img src="brand_assets/Barista-Kurs-Titelbild.png" alt="Instagram post" style="width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover;">
+            <div style="padding: 8px 10px;">
+              <div style="display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px;">❤️ 💬 📤</div>
+              <p style="font-size: 9px; color: #333; font-family: 'Nunito',sans-serif; line-height: 1.5;">Latte art av vår barista 💛</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone 3 -->
+        <div class="phone-card phone-mockup" style="width: 170px; flex-shrink: 0;">
+          <div class="phone-screen">
+            <div style="background: #090909; padding: 14px 0 8px; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 60px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px;"></div>
+            </div>
+            <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee;">
+              <div style="width: 26px; height: 26px; background: linear-gradient(135deg,#00966C,#F29BBC); border-radius: 50%;"></div>
+              <span style="font-size: 10px; font-weight: 700; font-family: 'Nunito',sans-serif;">cafealma</span>
+            </div>
+            <img src="brand_assets/sunday-brunch.jpg" alt="Instagram post" style="width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover;">
+            <div style="padding: 8px 10px;">
+              <div style="display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px;">❤️ 💬 📤</div>
+              <p style="font-size: 9px; color: #333; font-family: 'Nunito',sans-serif; line-height: 1.5;">Vår lokal väntar på dig 🌺</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      </div><!-- end wavy ribbon wrapper -->
+
+      <!-- Follow CTA -->
+      <div style="margin-top: 44px;">
+        <a href="#" class="btn btn-dark" style="text-decoration: none;">Följ @cafealma</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Wave: mint → pink -->
+  <div class="wave" style="background: #E2F5EF;">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C360,0 1080,80 1440,40 L1440,80 L0,80 Z" fill="#FDE4F0"/>
+    </svg>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CONTACT
+  ══════════════════════════════════════ -->
+  <section id="contact" style="background: #FDE4F0; padding: 80px 24px 96px;">
+    <div style="max-width: 880px; margin: 0 auto;">
+
+      <h2 style="font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 4.2rem); color: #090909; letter-spacing: -0.02em; margin-bottom: 48px;">
+        Kontakt
+      </h2>
+
+      <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start;">
+
+        <!-- FAQ -->
+        <div>
+          <h3 style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.25rem; color: #090909; margin-bottom: 20px; letter-spacing: -0.01em;">
+            FAQ
+          </h3>
+
+          <!-- FAQ items -->
+          <div style="border-top: 1.5px solid rgba(9,9,9,0.1);">
+
+            <details style="border-bottom: 1.5px solid rgba(9,9,9,0.1);">
+              <summary style="padding: 18px 0; font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.95rem; color: #090909; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                Tar ni emot reservationer?
+                <span style="color: #00966C; font-size: 1.3rem; line-height: 1; flex-shrink: 0;">+</span>
+              </summary>
+              <p style="padding-bottom: 18px; font-size: 0.9rem; color: #666; line-height: 1.75; font-family: 'Nunito', sans-serif;">
+                Ja, för grupper om 4 personer eller fler. Kontakta oss direkt via telefon eller via detta formulär.
+              </p>
+            </details>
+
+            <details style="border-bottom: 1.5px solid rgba(9,9,9,0.1);">
+              <summary style="padding: 18px 0; font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.95rem; color: #090909; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                Erbjuder ni veganska alternativ?
+                <span style="color: #00966C; font-size: 1.3rem; line-height: 1; flex-shrink: 0;">+</span>
+              </summary>
+              <p style="padding-bottom: 18px; font-size: 0.9rem; color: #666; line-height: 1.75; font-family: 'Nunito', sans-serif;">
+                Absolut! Vår meny erbjuder ett brett urval av vegetariska och veganska rätter, tillagade med färska och lokala produkter.
+              </p>
+            </details>
+
+            <details style="border-bottom: 1.5px solid rgba(9,9,9,0.1);">
+              <summary style="padding: 18px 0; font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.95rem; color: #090909; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                Finns det parkering i närheten?
+                <span style="color: #00966C; font-size: 1.3rem; line-height: 1; flex-shrink: 0;">+</span>
+              </summary>
+              <p style="padding-bottom: 18px; font-size: 0.9rem; color: #666; line-height: 1.75; font-family: 'Nunito', sans-serif;">
+                Ja, det finns flera alternativ på de angränsande gatorna och i det offentliga parkeringsgaraget 200 m bort.
+              </p>
+            </details>
+
+            <details style="border-bottom: 1.5px solid rgba(9,9,9,0.1);">
+              <summary style="padding: 18px 0; font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 0.95rem; color: #090909; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                Är ni tillgängliga för rörelsehindrade?
+                <span style="color: #00966C; font-size: 1.3rem; line-height: 1; flex-shrink: 0;">+</span>
+              </summary>
+              <p style="padding-bottom: 18px; font-size: 0.9rem; color: #666; line-height: 1.75; font-family: 'Nunito', sans-serif;">
+                Ja, vår lokal är helt tillgänglig för personer med nedsatt rörlighet.
+              </p>
+            </details>
+
+          </div>
+        </div>
+
+        <!-- Contact form -->
+        <div>
+          <h3 style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.25rem; color: #090909; margin-bottom: 20px; letter-spacing: -0.01em;">
+            Kontakta oss
+          </h3>
+
+          <form style="display: flex; flex-direction: column; gap: 14px;">
+            <input
+              type="text"
+              placeholder="Ditt namn"
+              style="background: #fff; border: 1.5px solid rgba(9,9,9,0.12); border-radius: 14px; padding: 15px 18px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #090909; transition: border-color 0.2s ease; width: 100%;"
+            >
+            <input
+              type="email"
+              placeholder="Din e-post"
+              style="background: #fff; border: 1.5px solid rgba(9,9,9,0.12); border-radius: 14px; padding: 15px 18px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #090909; transition: border-color 0.2s ease; width: 100%;"
+            >
+            <input
+              type="tel"
+              placeholder="Ditt telefonnummer (valfritt)"
+              style="background: #fff; border: 1.5px solid rgba(9,9,9,0.12); border-radius: 14px; padding: 15px 18px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #090909; transition: border-color 0.2s ease; width: 100%;"
+            >
+            <textarea
+              placeholder="Ditt meddelande"
+              rows="5"
+              style="background: #fff; border: 1.5px solid rgba(9,9,9,0.12); border-radius: 14px; padding: 15px 18px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: #090909; resize: none; transition: border-color 0.2s ease; width: 100%;"
+            ></textarea>
+            <div>
+              <button type="submit" class="btn btn-green">Skicka</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer style="background: #090909; padding: 40px 24px; text-align: center;">
+    <p style="font-family: 'Pacifico', cursive; font-size: 1.75rem; color: #F9C41C; margin-bottom: 10px;">
+      Café Alma
+    </p>
+    <p style="font-family: 'Nunito', sans-serif; font-size: 0.82rem; color: rgba(255,255,255,0.3); letter-spacing: 0.05em;">
+      © 2024 Café Alma. Alla rättigheter förbehållna.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 16px; margin-top: 18px;">
+      <div style="width: 8px; height: 8px; background: #00966C; border-radius: 50%;"></div>
+      <div style="width: 8px; height: 8px; background: #F9C41C; border-radius: 50%;"></div>
+      <div style="width: 8px; height: 8px; background: #F29BBC; border-radius: 50%;"></div>
+    </div>
+  </footer>
+
+
+  <!-- ══════════════════════════════════════
+       JS: Cursor + smooth anchor
+  ══════════════════════════════════════ -->
+  <script>
+    const dot  = document.getElementById('cDot');
+    const ring = document.getElementById('cRing');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    (function lerp() {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      dot.style.left  = mx + 'px';
+      dot.style.top   = my + 'px';
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(lerp);
+    })();
+
+    document.querySelectorAll('a[href^="#"], button, summary, input, textarea').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(1.6)';
+        ring.style.borderColor = '#F9C41C';
+        dot.style.background   = '#F9C41C';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.borderColor = '#00966C';
+        dot.style.background   = '#00966C';
+      });
+    });
+
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+</body>
+</html>
